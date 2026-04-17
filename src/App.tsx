@@ -12,6 +12,7 @@ export default function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const videoRef2 = useRef<HTMLVideoElement>(null);
 
   // Google Drive Direct Links
   const coverPhoto = "https://drive.google.com/thumbnail?id=197QKNl1bjI0ZzGyLQhIJKPqN1h0uluXc&sz=w1000";
@@ -20,9 +21,11 @@ export default function App() {
     "https://drive.google.com/thumbnail?id=1pHHhvQIBJEb9ayMlYB9xjYSxj-X07P2o&sz=w1000",
     "https://drive.google.com/thumbnail?id=1V-YCDzQLwWasQ68JyF_5gXdkjNH3dh9C&sz=w1000",
     "https://drive.google.com/thumbnail?id=1ozLQbC8frzSGd-T5Oc_RK1lARlA-nuWz&sz=w1000",
-    "https://drive.google.com/thumbnail?id=1PjUUTfJV1DsRAi2fjGjY7CMHz4jw8KHJ&sz=w1000"
+    "https://drive.google.com/thumbnail?id=1PjUUTfJV1DsRAi2fjGjY7CMHz4jw8KHJ&sz=w1000",
+    "https://www.dropbox.com/scl/fi/a28j4n8jzt7vzcrm7tkx0/WhatsApp-Image-2026-04-14-at-23.23.28.jpeg?rlkey=zim6x77s6rdxfe0n5k4ijgr4x&st=enxmr8ca&raw=1"
   ];
   const videoUrl = "https://www.dropbox.com/scl/fi/64fcak82eoatveh1uk0g9/wedding-dila.mp4?rlkey=aae4i1r9au83ir4nbymqexoey&st=4zumajh6&raw=1";
+  const videoUrl2 = "https://www.dropbox.com/scl/fi/8lzbrhlkr826ga5hj2bu9/video_2026-04-12_17-30-46.mp4?rlkey=pfm6cbm7vhnw5bv2ptymnx333&st=h8v4754o&raw=1";
   // Menggunakan link Dropbox dengan raw=1 untuk streaming langsung
   const musicUrl = "https://www.dropbox.com/scl/fi/1qife4r61gzct6jkz8htk/INTAT-PUAN-AMIHADI-OFFICIAL-MUSIC-VIDEO.mp3?rlkey=f12g765o4lfownyscjc4on0lu&st=d2q2afhn&raw=1";
 
@@ -39,10 +42,11 @@ export default function App() {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
+          const videoElement = entry.target as HTMLVideoElement;
           if (entry.isIntersecting) {
-            videoRef.current?.play().catch(e => console.log("Video autoplay failed", e));
+            videoElement.play().catch(e => console.log("Video autoplay failed", e));
           } else {
-            videoRef.current?.pause();
+            videoElement.pause();
           }
         });
       },
@@ -50,16 +54,14 @@ export default function App() {
     );
 
     const timeoutId = setTimeout(() => {
-      if (videoRef.current) {
-        observer.observe(videoRef.current);
-      }
+      if (videoRef.current) observer.observe(videoRef.current);
+      if (videoRef2.current) observer.observe(videoRef2.current);
     }, 500);
 
     return () => {
       clearTimeout(timeoutId);
-      if (videoRef.current) {
-        observer.unobserve(videoRef.current);
-      }
+      if (videoRef.current) observer.unobserve(videoRef.current);
+      if (videoRef2.current) observer.unobserve(videoRef2.current);
     };
   }, [isOpen]);
 
@@ -345,19 +347,36 @@ export default function App() {
                   </div>
                 ))}
               </div>
-              <div className="w-full aspect-[4/3] overflow-hidden rounded-lg mb-8 border border-[#44403C] shadow-md">
-                <img src={galleryPhotos[4]} alt="Gallery 5" className="w-full h-full object-cover hover:scale-110 transition-transform duration-500 opacity-90 hover:opacity-100" />
+              <div className="flex flex-col gap-2 mb-8">
+                {galleryPhotos.slice(4).map((photo, index) => (
+                  <div key={index + 4} className="w-full aspect-[4/3] overflow-hidden rounded-lg border border-[#44403C] shadow-md">
+                    <img src={photo} alt={`Gallery ${index + 5}`} className="w-full h-full object-cover hover:scale-110 transition-transform duration-500 opacity-90 hover:opacity-100" />
+                  </div>
+                ))}
               </div>
 
-              <div className="w-full aspect-[9/16] rounded-lg overflow-hidden bg-[#1C1917] border border-[#44403C] shadow-md relative">
-                <video 
-                  ref={videoRef}
-                  src={videoUrl} 
-                  className="w-full h-full object-cover opacity-90"
-                  muted
-                  loop
-                  playsInline
-                />
+              <div className="flex flex-col gap-4">
+                <div className="w-full aspect-[9/16] rounded-lg overflow-hidden bg-[#1C1917] border border-[#44403C] shadow-md relative">
+                  <video 
+                    ref={videoRef}
+                    src={videoUrl} 
+                    className="w-full h-full object-cover opacity-90"
+                    muted
+                    loop
+                    playsInline
+                  />
+                </div>
+                
+                <div className="w-full aspect-[9/16] rounded-lg overflow-hidden bg-[#1C1917] border border-[#44403C] shadow-md relative">
+                  <video 
+                    ref={videoRef2}
+                    src={videoUrl2} 
+                    className="w-full h-full object-cover opacity-90"
+                    muted
+                    loop
+                    playsInline
+                  />
+                </div>
               </div>
             </section>
 
